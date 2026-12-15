@@ -162,17 +162,25 @@ if(shop&&u==='ud')x=Math.ceil(x);if(shop&&i===2&&!j)x=Math.ceil(x*1.04/100)*100;
 if(u==='ml'||u==='g')x=Math.round(x*10)/10;if(x>=1000&&['g','ml'].includes(u)){u=u==='g'?'kg':'l';x/=1000}
 const qty=i===72&&j===5?[x,4*n.value/base].map(v=>v.toLocaleString('es-ES',{maximumFractionDigits:3})).join('–')+' '+u:x?x.toLocaleString('es-ES',{maximumFractionDigits:3})+' '+u:'';
 shopping.push(name.replace(/\*$/,'')+(qty?' · '+qty:''));
-return `<label>${shop?'<input type=checkbox>':''}${name}<span>${qty}</span></label>`}).join('')}<p>* Cantidad estimada. En la compra se redondean las unidades hacia arriba.</p>${shop?'<button id=clear>Desmarcar todo</button><div id=wa><select aria-label="Qué parte de la lista compartir" id=scope><option value="pending">Solo lo pendiente</option><option value="all">Lista completa</option></select><a target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" id=send>Enviar por WhatsApp ↗</a><a id=sendmail target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Enviar por Gmail ↗</a><p id=wastatus role=status></p></div>':''}</aside><div><h3>Preparación</h3><ol>${steps.map(s=>'<li>'+s+'</li>').join('')}</ol><p id=source><strong>Sobre esta versión</strong><br>${note} Base de cálculo para ${base} personas. Los tiempos dependen del tamaño de las piezas y del recipiente.</p></div></article>`;
+return `<label>${shop?'<input type=checkbox>':''}${name}<span>${qty}</span></label>`}).join('')}<p>* Cantidad estimada. En la compra se redondean las unidades hacia arriba.</p>${shop?'<p>Marca los ingredientes que ya tienes.</p><button id=clear>Desmarcar todo</button><div id=wa><select aria-label="Qué parte de la lista enviar por WhatsApp" id=scope><option value="pending">Solo lo pendiente</option><option value="all">Lista completa</option></select><a target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" id=send>Enviar por WhatsApp ↗</a><a id=sendmail target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Enviar por Gmail ↗</a><p id=wastatus role=status></p></div>':''}</aside><div><h3>Preparación</h3><ol>${steps.map(s=>'<li>'+s+'</li>').join('')}</ol><p id=source><strong>Sobre esta versión</strong><br>${note} Base de cálculo para ${base} personas. Los tiempos dependen del tamaño de las piezas y del recipiente.</p></div></article>`;
 showPicture(data[i]);toolsForRecipe();$('#mode').onclick=()=>{shop=!shop;draw()};
 if(shop){let boxes=document.querySelectorAll('aside input');
 function updateShareLinks(){
-const all=$('#scope').value==='all',pending=shopping.filter((_,k)=>all||!boxes[k]?.checked),btn=$('#send'),mail=$('#sendmail');
-if(!pending.length){btn.removeAttribute('href');mail.removeAttribute('href');$('#wastatus').textContent='Todo marcado. Elige «Lista completa» para compartirla.';return}
+const pending=shopping.filter((_,k)=>!boxes[k]?.checked), all=$('#scope').value==='all';
+const btn=$('#send'),mail=$('#sendmail'),status=$('#wastatus');
 const heading=title+' · '+n.value+(Number(n.value)===1?' persona':' personas');
-const lines=[heading,all?'Lista completa':'Por comprar','',...pending.map(x=>'• '+x)];
-btn.href='https://wa.me/?text='+encodeURIComponent(['*Lista de la compra*',...lines].join('\n'));
-mail.href='https://mail.google.com/mail/?view=cm&fs=1&su='+encodeURIComponent('Lista de la compra: '+title)+'&body='+encodeURIComponent(lines.join('\r\n'));
-$('#wastatus').textContent=(pending.length===1?'1 ingrediente.':pending.length+' ingredientes.')+' Elige cómo compartir la lista.'
+const lines=(items,label)=>[heading,label,'',...items.map(x=>'• '+x)];
+const waItems=all?shopping:pending;
+if(waItems.length)btn.href='https://wa.me/?text='+encodeURIComponent(['*Lista de la compra*',...lines(waItems,all?'Lista completa':'Por comprar')].join('\n'));
+else btn.removeAttribute('href');
+if(!pending.length){
+mail.removeAttribute('href');
+status.textContent='Gmail: no queda nada pendiente.';
+return;
+}
+const complete=pending.length===shopping.length;
+mail.href='https://mail.google.com/mail/?view=cm&fs=1&su='+encodeURIComponent('Lista de la compra: '+title)+'&body='+encodeURIComponent(lines(pending,complete?'Lista completa':'Por comprar').join('\r\n'));
+status.textContent=complete?'Gmail: se incluirá la lista completa.':(pending.length===1?'Gmail: 1 ingrediente pendiente.':'Gmail: '+pending.length+' ingredientes pendientes.');
 }
 $('#scope').onchange=updateShareLinks;boxes.forEach((box,j)=>{try{box.checked=localStorage.getItem(key(j))==='1'}catch{box.checked=marks.has(key(j))}box.onchange=()=>{updateShareLinks();if(box.checked)marks.add(key(j));else marks.delete(key(j));try{localStorage.setItem(key(j),box.checked?'1':'0')}catch{}}});updateShareLinks();$('#clear').onclick=()=>boxes.forEach(box=>{box.checked=false;box.onchange()})}}
 filter()}
