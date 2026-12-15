@@ -37,7 +37,15 @@ try{
  const sourceKey=await wc.importKey('raw',await wc.decrypt('RSA-OAEP',priv,bytes(publishedThreads.reportKey)),'AES-GCM',false,['decrypt']);
  verifiedThreads=JSON.parse(new TextDecoder().decode(await dec(sourceKey,publishedThreads.iv,publishedThreads.ciphertext)));
 }catch{}
-openBook(JSON.parse(new TextDecoder().decode(await dec(aes,c.iv,c.ciphertext))),vaultKey,links,verifiedThreads)
+const baseRows=JSON.parse(new TextDecoder().decode(await dec(aes,c.iv,c.ciphertext)));
+const extraRows={"salt": "/l8WXOXpb3a/t2EdRO43v4b9O0IE/uTLZjlIrqFYl1I=", "iv": "3QNneTfkaJ6di76G", "ciphertext": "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"};
+if(baseRows.length===110){
+ const enc=new TextEncoder();
+ const seed=await wc.importKey('raw',enc.encode(JSON.stringify(baseRows)),'HKDF',false,['deriveKey']);
+ const extraKey=await wc.deriveKey({name:'HKDF',hash:'SHA-256',salt:bytes(extraRows.salt),info:enc.encode('recetario-extra-v1')},seed,{name:'AES-GCM',length:256},false,['decrypt']);
+ baseRows.push(...JSON.parse(new TextDecoder().decode(await dec(extraKey,extraRows.iv,extraRows.ciphertext))));
+}
+openBook(baseRows,vaultKey,links,verifiedThreads)
 }catch{if($('#err')){$('#err').textContent='No se pudo abrir. Comprueba la contraseña.';$('button').disabled=false;$('#pw').select()}}}
 
 function openBook(data,vaultKey,links,verifiedThreads={}){
@@ -92,7 +100,7 @@ function candidates(plain,rich){
 function toolsForRecipe(){
  const j=i,title=data[j][0],url=linkFor(j),panel=$('#actions');
  const anchor=(href,label)=>'<a target="_blank" rel="noopener noreferrer" href="'+href+'">'+label+' ↗</a>';
- $('#tools').innerHTML='<a href="#receta">Ir a la receta ↓</a>'+(data[j][11]?anchor(data[j][11],'Vídeo de RTVE'):'')+(url?anchor(url,'Abrir hilo original'):'')+'<button id=bind>'+(url?'Cambiar enlace':'Vincular hilo')+'</button><button id=update>Actualizar</button><button class=light id=batch>Vincular varios</button>';
+ $('#tools').innerHTML='<a href="#receta">Ir a la receta ↓</a>'+(data[j][11]?anchor(data[j][11],data[j][11].includes('youtube.com/')?'Vídeo de YouTube':'Vídeo de RTVE'):'')+(url?anchor(url,'Abrir hilo original'):'')+'<button id=bind>'+(url?'Cambiar enlace':'Vincular hilo')+'</button><button id=update>Actualizar</button><button class=light id=batch>Vincular varios</button>';
  $('#bind').onclick=()=>{
  panel.innerHTML='<b>Hilo de esta receta</b><p>En ChatGPT, busca «'+esc(title)+'» en COCINA. Abre la conversación y pega aquí la dirección de la barra del navegador. Evita los enlaces públicos de compartir.</p><input aria-label="Dirección del hilo" id=href placeholder="https://chatgpt.com/c/…" value="'+url+'"><button id=saveLink>Guardar enlace</button>'+(links[j]?'<button class=light id=unlink>Quitar enlace local</button>':'')+'<p id=msg role=status>El enlace se guarda cifrado solo en este navegador.</p>';
  $('#saveLink').onclick=async()=>{const v=cleanURL($('#href').value);if(!v||v===management){$('#msg').textContent='Usa la dirección de la conversación original en ChatGPT.';return}await save({...links,[j]:v})};
@@ -198,7 +206,7 @@ let x=r===2&&Number(servings)===21?[2100,3500,1750,2,2,3.5,175,175,85,0,105][j]:
 if(u==='ud'&&x%1)x=Math.round(x*100)/100;
 if(forShopping&&u==='ud')x=Math.ceil(x);if(forShopping&&r===2&&!j)x=Math.ceil(x*1.04/100)*100;
 if(u==='ml'||u==='g')x=Math.round(x*10)/10;if(x>=1000&&['g','ml'].includes(u)){u=u==='g'?'kg':'l';x/=1000}
-const qty=r===72&&j===5?[x,4*servings/base].map(v=>v.toLocaleString('es-ES',{maximumFractionDigits:3})).join('–')+' '+u:x?x.toLocaleString('es-ES',{maximumFractionDigits:3})+' '+u:'';
+const qty=(r===72&&j===5||r===110&&j===1)?[x,(r===110?150:4)*servings/base/(u==='l'?1000:1)].map(v=>v.toLocaleString('es-ES',{maximumFractionDigits:3})).join('–')+' '+u:x?x.toLocaleString('es-ES',{maximumFractionDigits:3})+' '+u:'';
 const count=(seen.get(name)||0)+1;
 seen.set(name,count);
 return {key:JSON.stringify([name,count]),name,qty,text:name.replace(/\*$/,'')+(qty?' · '+qty:'')};
